@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XO Medium AI</title>
+
+<style>
+body{
+    background:black;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:Arial;
+}
+
+.game{
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    text-align:center;
+}
+
+h1{
+    margin-bottom:10px;
+}
+
+.status{
+    font-size:20px;
+    margin-bottom:15px;
+    color:#2563eb;
+    font-weight:bold;
+}
+
+.board{
+    display:grid;
+    grid-template-columns:repeat(3,100px);
+    gap:10px;
+    justify-content:center;
+}
+
+.cell{
+    width:100px;
+    height:100px;
+    background:#e2e8f0;
+    font-size:40px;
+    font-weight:bold;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    border-radius:15px;
+}
+
+.cell:hover{
+    background:#cbd5e1;
+}
+
+button{
+    margin-top:20px;
+    padding:10px 20px;
+    border:none;
+    background:#dc2626;
+    color:white;
+    border-radius:10px;
+    cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="game">
+
+<h1>🎮 XO Medium AI</h1>
+
+<div class="status" id="status">Your Turn (X)</div>
+
+<div class="board">
+<div class="cell" onclick="play(0)"></div>
+<div class="cell" onclick="play(1)"></div>
+<div class="cell" onclick="play(2)"></div>
+<div class="cell" onclick="play(3)"></div>
+<div class="cell" onclick="play(4)"></div>
+<div class="cell" onclick="play(5)"></div>
+<div class="cell" onclick="play(6)"></div>
+<div class="cell" onclick="play(7)"></div>
+<div class="cell" onclick="play(8)"></div>
+</div>
+
+<button onclick="reset()">Restart</button>
+
+</div>
+
+<script>
+
+let board = ["","","","","","","","",""];
+let gameOver = false;
+
+const cells = document.querySelectorAll(".cell");
+const status = document.getElementById("status");
+
+function play(index){
+
+    if(board[index] !== "" || gameOver) return;
+
+    board[index] = "X";
+    cells[index].innerHTML = "X";
+
+    if(checkWin("X")){
+        status.innerHTML = "🎉 You Win!";
+        gameOver = true;
+        return;
+    }
+
+    if(full()){
+        status.innerHTML = "🤝 Draw!";
+        gameOver = true;
+        return;
+    }
+
+    status.innerHTML = "Computer Thinking...";
+
+    setTimeout(aiMove,400);
+}
+
+function aiMove(){
+
+    let move = getMediumMove();
+
+    board[move] = "O";
+    cells[move].innerHTML = "O";
+
+    if(checkWin("O")){
+        status.innerHTML = "💻 AI Wins!";
+        gameOver = true;
+        return;
+    }
+
+    if(full()){
+        status.innerHTML = "🤝 Draw!";
+        gameOver = true;
+        return;
+    }
+
+    status.innerHTML = "Your Turn (X)";
+}
+
+// 🔥 Medium AI (مش perfect)
+function getMediumMove(){
+
+    let empty = [];
+
+    for(let i=0;i<9;i++){
+        if(board[i] === ""){
+            empty.push(i);
+        }
+    }
+
+    
+    if(Math.random() < 0.4){
+        return empty[Math.floor(Math.random()*empty.length)];
+    }
+
+    
+    for(let i of empty){
+        board[i] = "O";
+        if(checkWin("O")){
+            board[i] = "";
+            return i;
+        }
+        board[i] = "";
+    }
+
+    for(let i of empty){
+        board[i] = "X";
+        if(checkWin("X")){
+            board[i] = "";
+            return i;
+        }
+        board[i] = "";
+    }
+
+    return empty[Math.floor(Math.random()*empty.length)];
+}
+
+function checkWin(p){
+    const win = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+
+    return win.some(c =>
+        board[c[0]]===p &&
+        board[c[1]]===p &&
+        board[c[2]]===p
+    );
+}
+
+function full(){
+    return !board.includes("");
+}
+
+function reset(){
+    board = ["","","","","","","","",""];
+    gameOver = false;
+    cells.forEach(c=>c.innerHTML="");
+    status.innerHTML = "Your Turn (X)";
+}
+
+</script>
+
+</body>
+</html>
